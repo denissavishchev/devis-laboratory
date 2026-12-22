@@ -1,86 +1,135 @@
 (() => {
+  const language = document.getElementById('language');
+  const storageKey = 'devis-laboratory:language';
+  const supported = new Set([...language.options].map(option => option.value));
+  let copy;
+
+  function initialLanguage() {
+    try {
+      const saved = localStorage.getItem(storageKey);
+      if (supported.has(saved)) return saved;
+    } catch {
+      // Storage may be disabled. The picker still works for this visit.
+    }
+    const preferred = navigator.languages?.length ? navigator.languages : [navigator.language];
+    return preferred.map(locale => locale.toLowerCase().split('-')[0])
+      .find(code => supported.has(code)) || 'en';
+  }
+
+  function applyLanguage(code) {
+    copy = translations[code];
+    language.value = code;
+    document.documentElement.lang = code;
+    document.getElementById('language-code').textContent = code.toUpperCase();
+
+    document.title = copy.title;
+    document.querySelector('meta[name="description"]').content = copy.description;
+    document.querySelector('meta[property="og:locale"]').content = language.selectedOptions[0].lang.replace('-', '_');
+    document.querySelector('meta[property="og:title"]').content = copy.title;
+    document.querySelector('meta[property="og:description"]').content = copy.ogDescription;
+    document.querySelector('meta[property="og:image:alt"]').content = copy.ogImageAlt;
+
+    document.querySelectorAll('[data-i18n]').forEach(element => {
+      element.textContent = copy[element.dataset.i18n];
+    });
+    document.querySelectorAll('[data-i18n-label]').forEach(element => {
+      element.setAttribute('aria-label', copy[element.dataset.i18nLabel]);
+    });
+  }
+
+  applyLanguage(initialLanguage());
+  language.addEventListener('change', () => {
+    applyLanguage(language.value);
+    try {
+      localStorage.setItem(storageKey, language.value);
+    } catch {
+      // The selected language remains active without persistent storage.
+    }
+  });
+
   const projects = {
     'deep-scan': {
       name: 'Deep Scan',
-      type: 'Gra eksploracyjna · W produkcji',
-      story: 'Stacja KITEŻ zamilkła dziewięć dni temu. Za sterami małego batyskafu o nazwie Kropla ruszasz śladem jej ostatniego sygnału.',
-      detail: 'Skanuj stworzenia, badaj wraki i obserwuj, jak mieszkańcy głębin reagują na światło. Niektóre wyjdą z ukrycia dopiero wtedy, gdy zgasisz reflektor.',
-      links: [['Zagraj w przeglądarce', 'https://devis-laboratory.itch.io/deep-scan']]
+      key: 'deep',
+      links: [['play', 'https://devis-laboratory.itch.io/deep-scan']]
     },
     orbyrinth: {
       name: 'Orbyrinth',
-      type: 'Gra zręcznościowa · iOS i Android',
-      story: 'Przechyl telefon, żeby potoczyć kulkę przez labirynt. Otwórz bramy i dotrzyj do złotej gwiazdy w samym środku.',
-      detail: 'W lesie śpi wilk. Im szybciej toczy się kulka, tym większy robi hałas. Gdy wilk otworzy oczy, spróbuj na chwilę znieruchomieć.',
+      key: 'orb',
       links: [['App Store', 'https://apps.apple.com/pl/app/orbyrinth/id6827088524'], ['Google Play', 'https://play.google.com/store/apps/details?id=com.devislaboratory.orbyrinth']]
     },
     'family-pact': {
       name: 'Family Pact',
-      type: 'Aplikacja rodzinna · iOS i Android',
-      story: '„Przeczytamy razem sto stron w tydzień?” W Family Pact także dziecko może zaproponować wyzwanie całej rodzinie.',
-      detail: 'Wspólnie ustalacie cel i nagrodę. Każdy dopisuje swój wynik, a razem widzicie, ile jeszcze zostało do wspólnego wyjścia na pizzę.',
+      key: 'family',
       links: [['App Store', 'https://apps.apple.com/pl/app/family-pact/id6802198939'], ['Google Play', 'https://play.google.com/store/apps/details?id=com.devislaboratory.for_children']]
     }
   };
 
-  const modal = document.createElement('dialog');
-  modal.className = 'dl-dialog';
-  modal.setAttribute('aria-labelledby', 'dl-heading');
-  document.body.append(modal);
+  const modal = document.querySelector('.dl-dialog');
+  const closeButton = modal.querySelector('.dl-close');
 
   function link([title, href]) {
-    return `<a class="dl-action" href="${href}" target="_blank" rel="noopener noreferrer">${title}</a>`;
+    const anchor = document.createElement('a');
+    anchor.className = 'dl-action';
+    anchor.href = href;
+    anchor.target = '_blank';
+    anchor.rel = 'noopener noreferrer';
+    anchor.textContent = title === 'play' ? copy.play : title;
+    return anchor;
   }
 
-  function display(type, heading, content, image = '') {
-    modal.innerHTML = `
-      <button type="button" class="dl-close" aria-label="Zamknij" autofocus>
-        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
-      </button>
-      ${image}
-      <div class="dl-inner">
-        <p class="dl-eyebrow">${type}</p>
-        <h2 class="dl-title" id="dl-heading">${heading}</h2>
-        ${content}
-      </div>`;
+  function display(type, heading, paragraphs, actions, image) {
+    const cover = modal.querySelector('.dl-cover');
+    cover.hidden = !image;
+    if (image) cover.src = image;
+    modal.querySelector('.dl-eyebrow').textContent = type;
+    modal.querySelector('.dl-title').textContent = heading;
+    modal.querySelector('.dl-text').replaceChildren(...paragraphs.map(text => {
+      const p = document.createElement('p');
+      p.className = 'dl-copy';
+      p.textContent = text;
+      return p;
+    }));
+    modal.querySelector('.dl-actions').replaceChildren(...actions);
     if (!modal.open) modal.showModal();
     modal.scrollTop = 0;
-    modal.querySelector('.dl-close').focus({preventScroll: true});
+    closeButton.focus({preventScroll: true});
   }
 
   function project(id) {
     const item = projects[id];
     if (!item) return;
-    display(item.type, item.name,
-      `<p class="dl-copy">${item.story}</p>
-       <p class="dl-copy">${item.detail}</p>
-       <div class="dl-actions">${item.links.map(link).join('')}</div>`,
-      `<img class="dl-cover" alt="" src="assets/${id}.webp">`);
+    const {name, key, links} = item;
+    display(copy[key + 'Type'], name, [copy[key + 'Story'], copy[key + 'Detail']],
+      links.map(link), 'assets/' + id + '.webp');
   }
 
   function about() {
-    display('O studiu', 'Devis Laboratory.dev', `
-      <p class="dl-copy">Jesteśmy niezależnym studiem gier i aplikacji mobilnych. Nasze pomysły często zaczynają się od pytania „A co, jeśli…?”</p>
-      <p class="dl-copy">Co odkryjesz, gdy zgasisz światło na dnie oceanu? Czy przejdziesz labirynt, nie budząc wilka? A gdyby to dziecko rzuciło wyzwanie rodzicom?</p>
-      <p class="dl-copy">Z tych trzech pytań powstały dwie gry i jedna aplikacja dla rodzin.</p>
-      <div class="dl-actions">${Object.entries(projects).map(([key, item]) =>
-        `<button class="dl-action" data-project="${key}">${item.name}</button>`).join('')}</div>`);
+    const buttons = Object.entries(projects).map(([id, item]) => {
+      const button = document.createElement('button');
+      button.className = 'dl-action';
+      button.dataset.project = id;
+      button.textContent = item.name;
+      return button;
+    });
+    display(copy.about, 'Devis Laboratory.dev', [copy.aboutIntro, copy.aboutQuestions, copy.aboutEnd], buttons);
   }
 
   function contact() {
-    display('Devis Laboratory.dev', 'Kontakt', `
-      <p class="dl-copy">Masz pytanie, pomysł na współpracę albo uwagi po rozgrywce? Napisz do nas.</p>
-      <a class="dl-email" href="mailto:devis.laboratory@gmail.com">devis.laboratory@gmail.com</a>
-      <div class="dl-actions">
-        ${link(['YouTube','https://www.youtube.com/@DevisLaboratoryDev'])}
-        ${link(['Instagram','https://www.instagram.com/devislaboratory.dev/'])}
-      </div>`);
+    display('Devis Laboratory.dev', copy.contact, [copy.contactText], [
+      link(['YouTube','https://www.youtube.com/@DevisLaboratoryDev']),
+      link(['Instagram','https://www.instagram.com/devislaboratory.dev/'])
+    ]);
+    const email = document.createElement('a');
+    email.className = 'dl-email';
+    email.href = 'mailto:devis.laboratory@gmail.com';
+    email.textContent = 'devis.laboratory@gmail.com';
+    modal.querySelector('.dl-text').append(email);
   }
 
   document.addEventListener('click', event => {
     const target = event.target.closest('[data-project], [data-studio], [data-contact], .dl-close');
     if (!target) return;
-    event.preventDefault();
     if (target.hasAttribute('data-project')) project(target.dataset.project);
     else if (target.hasAttribute('data-studio')) about();
     else if (target.hasAttribute('data-contact')) contact();
@@ -115,7 +164,7 @@
   next.addEventListener('click', () => move(1));
   document.querySelectorAll('.logo,.back').forEach(button => button.addEventListener('click', () => show(-1)));
   document.addEventListener('keydown', e => {
-    if (document.querySelector('dialog[open]') || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.target.closest('select') || document.querySelector('dialog[open]') || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       e.preventDefault();
       move(e.key === 'ArrowRight' ? 1 : -1);

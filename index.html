@@ -15,6 +15,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="assets/logo.png">
   <link rel="stylesheet" href="style.css">
+  <script defer src="translations.js"></script>
   <script defer src="site.js"></script>
 </head>
 <body>
@@ -28,50 +29,90 @@
       <img src="assets/family-pact.webp" alt="">
     </div>
     <header>
-      <button class="logo" aria-label="Devis Laboratory.dev — strona główna"><img src="assets/logo.png" width="1080" height="1080" alt=""></button>
-      <nav aria-label="Menu">
-        <a href="https://www.youtube.com/@DevisLaboratoryDev" target="_blank" rel="noopener">YouTube <svg><use href="#arrow"/></svg></a>
-        <a href="https://www.instagram.com/devislaboratory.dev/" target="_blank" rel="noopener">Instagram <svg><use href="#arrow"/></svg></a>
-        <button data-contact>Kontakt <svg><use href="#arrow"/></svg></button>
+      <button class="logo" data-i18n-label="home" aria-label="Devis Laboratory.dev — strona główna"><img src="assets/logo.png" width="1080" height="1080" alt=""></button>
+      <nav data-i18n-label="menu" aria-label="Menu">
+        <a href="https://www.youtube.com/@DevisLaboratoryDev" target="_blank" rel="noopener" aria-label="YouTube">
+          <span>YouTube</span><svg aria-hidden="true"><use href="#arrow"/></svg>
+          <svg class="social-icon" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+            <path fill-rule="evenodd" d="M12 4C2 4 1 4.5 1 12s1 8 11 8 11-.5 11-8-1-8-11-8Zm-2.2 4.3L16 12l-6.2 3.7Z"/>
+          </svg>
+        </a>
+        <a href="https://www.instagram.com/devislaboratory.dev/" target="_blank" rel="noopener" aria-label="Instagram">
+          <span>Instagram</span><svg aria-hidden="true"><use href="#arrow"/></svg>
+          <svg class="social-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.3"/><circle cx="17.6" cy="6.4" r="1.2" fill="currentColor" stroke="none"/>
+          </svg>
+        </a>
+        <label class="language">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/>
+          </svg>
+          <span id="language-code" aria-hidden="true">PL</span>
+          <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"/></svg>
+          <select id="language" data-i18n-label="language" aria-label="Wybierz język">
+            <option value="pl" lang="pl-PL">Polski</option>
+            <option value="en" lang="en-US">English</option>
+            <option value="ru" lang="ru-RU">Русский</option>
+            <option value="de" lang="de-DE">Deutsch</option>
+            <option value="es" lang="es-ES">Español</option>
+            <option value="fr" lang="fr-FR">Français</option>
+            <option value="tr" lang="tr-TR">Türkçe</option>
+            <option value="uk" lang="uk-UA">Українська</option>
+            <option value="be" lang="be-BY">Беларуская</option>
+          </select>
+        </label>
+        <button data-contact><span data-i18n="contact">Kontakt</span> <svg aria-hidden="true"><use href="#arrow"/></svg></button>
       </nav>
     </header>
     <section class="focus" aria-live="polite">
       <div>
-        <div class="label">Niezależne studio</div>
+        <div class="label" data-i18n="label">Niezależne studio</div>
         <h1>Devis<br>Laboratory<span>.dev</span></h1>
-        <p>Tworzymy gry i aplikacje mobilne.</p>
-        <button class="cta" data-studio>Poznaj studio <svg><use href="#arrow"/></svg></button>
+        <p data-i18n="tagline">Tworzymy gry i aplikacje mobilne.</p>
+        <button class="cta" data-studio><span data-i18n="meetStudio">Poznaj studio</span> <svg><use href="#arrow"/></svg></button>
       </div>
       <div hidden>
-        <button class="back"><svg><use href="#arrow"/></svg> Devis Laboratory.dev</button>
+        <button class="back" lang="en"><svg><use href="#arrow"/></svg> Devis Laboratory.dev</button>
         <h2>Deep Scan</h2>
-        <p>Stacja KITEŻ zamilkła dziewięć dni temu. Zanurkuj w oceanie i podążaj za jej ostatnim sygnałem.</p>
-        <button class="cta" data-project="deep-scan">Poznaj grę <svg><use href="#arrow"/></svg></button>
+        <p data-i18n="deepIntro">Stacja KITEŻ zamilkła dziewięć dni temu. Zanurkuj w oceanie i podążaj za jej ostatnim sygnałem.</p>
+        <button class="cta" data-project="deep-scan"><span data-i18n="meetGame">Poznaj grę</span> <svg><use href="#arrow"/></svg></button>
       </div>
       <div hidden>
-        <button class="back"><svg><use href="#arrow"/></svg> Devis Laboratory.dev</button>
+        <button class="back" lang="en"><svg><use href="#arrow"/></svg> Devis Laboratory.dev</button>
         <h2>Orbyrinth</h2>
-        <p>Przechyl telefon. Poprowadź kulkę do złotej gwiazdy. Tylko nie obudź wilka.</p>
-        <button class="cta" data-project="orbyrinth">Poznaj grę <svg><use href="#arrow"/></svg></button>
+        <p data-i18n="orbIntro">Przechyl telefon. Poprowadź kulkę do złotej gwiazdy. Tylko nie obudź wilka.</p>
+        <button class="cta" data-project="orbyrinth"><span data-i18n="meetGame">Poznaj grę</span> <svg><use href="#arrow"/></svg></button>
       </div>
       <div hidden>
-        <button class="back"><svg><use href="#arrow"/></svg> Devis Laboratory.dev</button>
+        <button class="back" lang="en"><svg><use href="#arrow"/></svg> Devis Laboratory.dev</button>
         <h2>Family Pact</h2>
-        <p>Jakie wyzwanie rzuci Ci dzisiaj Twoje dziecko? Wybierzcie wspólny cel i ustalcie nagrodę.</p>
-        <button class="cta" data-project="family-pact">Poznaj aplikację <svg><use href="#arrow"/></svg></button>
+        <p data-i18n="familyIntro">Jakie wyzwanie rzuci Ci dzisiaj Twoje dziecko? Wybierzcie wspólny cel i ustalcie nagrodę.</p>
+        <button class="cta" data-project="family-pact"><span data-i18n="meetApp">Poznaj aplikację</span> <svg><use href="#arrow"/></svg></button>
       </div>
     </section>
-    <section class="reel" aria-label="Projekty studia">
+    <section class="reel" data-i18n-label="projects" aria-label="Projekty studia">
       <div class="thumbnails">
-        <button aria-pressed="false"><img src="assets/deep-scan.webp" alt=""><span><small>Gra przygodowa</small>Deep Scan</span></button>
-        <button aria-pressed="false"><img src="assets/orbyrinth.webp" alt=""><span><small>Gra zręcznościowa</small>Orbyrinth</span></button>
-        <button aria-pressed="false"><img src="assets/family-pact.webp" alt=""><span><small>Aplikacja rodzinna</small>Family Pact</span></button>
+        <button aria-pressed="false"><img src="assets/deep-scan.webp" alt=""><span><small data-i18n="deepGenre">Gra przygodowa</small>Deep Scan</span></button>
+        <button aria-pressed="false"><img src="assets/orbyrinth.webp" alt=""><span><small data-i18n="orbGenre">Gra zręcznościowa</small>Orbyrinth</span></button>
+        <button aria-pressed="false"><img src="assets/family-pact.webp" alt=""><span><small data-i18n="familyGenre">Aplikacja rodzinna</small>Family Pact</span></button>
       </div>
       <div class="directions">
-        <button aria-label="Poprzedni projekt"><svg><use href="#arrow"/></svg></button>
-        <button aria-label="Następny projekt"><svg><use href="#arrow"/></svg></button>
+        <button data-i18n-label="previous" aria-label="Poprzedni projekt"><svg><use href="#arrow"/></svg></button>
+        <button data-i18n-label="next" aria-label="Następny projekt"><svg><use href="#arrow"/></svg></button>
       </div>
     </section>
   </main>
+  <dialog class="dl-dialog" aria-labelledby="dl-heading">
+    <button type="button" class="dl-close" data-i18n-label="close" aria-label="Zamknij" autofocus>
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+    </button>
+    <img class="dl-cover" alt="" hidden>
+    <div class="dl-inner">
+      <p class="dl-eyebrow"></p>
+      <h2 class="dl-title" id="dl-heading"></h2>
+      <div class="dl-text"></div>
+      <div class="dl-actions"></div>
+    </div>
+  </dialog>
 </body>
 </html>
